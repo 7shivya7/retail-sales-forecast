@@ -29,12 +29,15 @@ CATEGORIES = {
 FIRST_DATA_ROW, SERIES_ID_ROW = 10, 9
 
 
-def download() -> bytes:
+def fetch() -> None:
+    """Rebuild the table in data/ from the original workbook."""
     with urllib.request.urlopen(URL, timeout=60) as response:
         content = response.read()
     if hashlib.sha256(content).hexdigest() != SHA256:
         raise ValueError("Downloaded workbook does not match the expected checksum")
-    return content
+    TABLE.parent.mkdir(exist_ok=True)
+    tidy(content).to_csv(TABLE, index=False)
+    print(f"Saved {TABLE}")
 
 
 def tidy(workbook: bytes) -> pd.DataFrame:
@@ -65,7 +68,7 @@ def tidy(workbook: bytes) -> pd.DataFrame:
     )
 
 
-def load_panel(path: Path = TABLE) -> pd.DataFrame:
+def load_panel() -> pd.DataFrame:
     """Months down, one (state, category) column per series."""
-    table = pd.read_csv(path, parse_dates=["month"])
+    table = pd.read_csv(TABLE, parse_dates=["month"])
     return table.pivot(index="month", columns=KEYS, values="turnover_m_aud").asfreq("MS")

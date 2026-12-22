@@ -11,6 +11,7 @@ from retailcast.backtest import likely_range, score
 from retailcast.data import KEYS
 from retailcast.methods import BASELINE
 
+PAGE = Path("docs/index.html")
 ALL = "All"
 HISTORY_MONTHS = 72
 
@@ -64,7 +65,7 @@ def _headline(panel: pd.DataFrame, forecast: pd.DataFrame) -> dict:
     }
 
 
-def build(panel, forecast, results, best: str, methods: pd.DataFrame, out: Path) -> dict:
+def build(panel, forecast, results, best: str, methods: pd.DataFrame) -> None:
     states = [ALL, *panel.columns.unique("state")]
     categories = [ALL, *panel.columns.unique("category")]
     views = {
@@ -89,6 +90,4 @@ def build(panel, forecast, results, best: str, methods: pd.DataFrame, out: Path)
         methods=methods.reset_index().to_dict("records"),
         best=best,
     )
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding="utf-8")
-    return payload
+    PAGE.write_text(page, encoding="utf-8")

@@ -1,8 +1,5 @@
 """Forecast methods. Each takes a panel of past sales and returns the next 12 months."""
 
-from collections.abc import Callable
-from functools import reduce
-
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
@@ -10,7 +7,6 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
 HORIZON = 12
-Method = Callable[[pd.DataFrame], pd.DataFrame]
 
 
 def next_months(panel: pd.DataFrame) -> pd.DatetimeIndex:
@@ -50,14 +46,12 @@ def _growth_features(logs: np.ndarray, start: int) -> np.ndarray:
     Everything is a year on year change, so large and small series can share one model.
     """
 
-    def change(months: int) -> np.ndarray:
-        recent = logs[start - months : start].mean(axis=0)
-        return recent - logs[start - months - 12 : start - 12].mean(axis=0)
+    def change(months: int, end: int = start) -> np.ndarray:
+        recent = logs[end - months : end].mean(axis=0)
+        return recent - logs[end - months - 12 : end - 12].mean(axis=0)
 
-    previous = logs[start - 24 : start - 12].mean(axis=0) - logs[start - 36 : start - 24].mean(
-        axis=0
-    )
-    known = np.column_stack([change(1), change(3), change(6), change(12), previous])
+    year_before = change(12, end=start - 12)
+    known = np.column_stack([change(1), change(3), change(6), change(12), year_before])
     blocks = []
     for h in range(HORIZON):
         month = start + h
@@ -86,7 +80,7 @@ def boosting(panel: pd.DataFrame, years: int = 10) -> pd.DataFrame:
     return same_as_last_year(panel) * np.exp(growth)
 
 
-SINGLE: dict[str, Method] = {
+SINGLE = {
     "Same as last year": same_as_last_year,
     "Last year plus growth": last_year_plus_growth,
     "Smoothing": smoothing,
@@ -104,5 +98,5 @@ def forecast_all(panel: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """Every single method once, then the blends as plain averages of them."""
     out = {name: method(panel) for name, method in SINGLE.items()}
     for name, parts in BLENDS.items():
-        out[name] = reduce(pd.DataFrame.add, [out[p] for p in parts]) / len(parts)
+        out[name] = sum(out[p] for p in parts) / len(parts)
     return out

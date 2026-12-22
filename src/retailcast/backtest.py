@@ -3,7 +3,7 @@
 import pandas as pd
 
 from retailcast.data import KEYS
-from retailcast.methods import HORIZON, forecast_all
+from retailcast.methods import BASELINE, HORIZON, forecast_all
 
 
 def backtest(panel: pd.DataFrame, years: int = 8) -> pd.DataFrame:
@@ -22,11 +22,7 @@ def backtest(panel: pd.DataFrame, years: int = 8) -> pd.DataFrame:
 def score(results: pd.DataFrame, by: str | list[str]) -> pd.DataFrame:
     """Misses as a share of actual sales. A negative bias means the forecasts ran low."""
     miss = results["forecast"] - results["actual"]
-    sums = (
-        results.assign(miss=miss, abs_miss=miss.abs())
-        .groupby(by)[["abs_miss", "miss", "actual"]]
-        .sum()
-    )
+    sums = results.assign(miss=miss, abs_miss=miss.abs()).groupby(by).sum(numeric_only=True)
     return pd.DataFrame(
         {"error": sums["abs_miss"] / sums["actual"], "bias": sums["miss"] / sums["actual"]}
     )
@@ -34,10 +30,10 @@ def score(results: pd.DataFrame, by: str | list[str]) -> pd.DataFrame:
 
 def pick_method(results: pd.DataFrame) -> tuple[str, pd.DataFrame]:
     """Choose on the earlier years, then report the last year separately as a fair check."""
-    last = results["year_ending"].max()
-    table = score(results[results["year_ending"] < last], "method").add_prefix("earlier_")
-    table = table.join(score(results[results["year_ending"] == last], "method").add_prefix("last_"))
-    table = table.sort_values("earlier_error")
+    is_last = results["year_ending"] == results["year_ending"].max()
+    earlier = score(results[~is_last], "method").add_prefix("earlier_")
+    last = score(results[is_last], "method").add_prefix("last_")
+    table = earlier.join(last).sort_values("earlier_error")
     return table.index[0], table
 
 
@@ -46,6 +42,25 @@ def likely_range(past: pd.DataFrame, coverage: float = 0.8) -> tuple[float, floa
     tail = (1 - coverage) / 2
     low, high = (past["actual"] / past["forecast"]).quantile([tail, 1 - tail])
     return low, high
+
+
+def errors_by_series(results: pd.DataFrame, best: str) -> pd.DataFrame:
+    """Last year's miss in each series, for the chosen method and for repeating last year."""
+    last = results[results["year_ending"] == results["year_ending"].max()]
+    errors = score(last, [*KEYS, "method"])["error"].unstack("method")
+    return errors[[best, BASELINE]].sort_values(best)
+
+
+def add_ranges(table: pd.DataFrame, past: pd.DataFrame) -> pd.DataFrame:
+    """Give each series a range based on how far off its own past forecasts were."""
+    ratios = pd.DataFrame(
+        {key: likely_range(series) for key, series in past.groupby(KEYS)},
+        index=["low_m_aud", "high_m_aud"],
+    ).T.rename_axis(KEYS)
+    table = table.join(ratios, on=KEYS)
+    for column in ratios:
+        table[column] *= table["forecast_m_aud"]
+    return table
 
 
 def coverage_last_year(results: pd.DataFrame) -> float:

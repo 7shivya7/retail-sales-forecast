@@ -30,13 +30,19 @@ def test_growth_method_repeats_last_years_growth(panel):
 
 
 @pytest.mark.parametrize("name", SINGLE)
-def test_no_method_can_see_the_hidden_year(panel, name):
+def test_every_method_forecasts_12_months_for_every_series(panel, name):
+    forecast = SINGLE[name](panel)
+    assert forecast.shape == (12, 3)
+    assert np.isfinite(forecast.to_numpy()).all()
+
+
+def test_backtest_hides_the_year_it_forecasts(panel):
+    """Tripling the hidden year has to change the actuals and leave every forecast alone."""
     changed = panel.copy()
     changed.iloc[-12:] *= 3
-    method = SINGLE[name]
-    a, b = method(panel.iloc[:-12]), method(changed.iloc[:-12])
-    pd.testing.assert_frame_equal(a, b)
-    assert a.shape == (12, 3) and np.isfinite(a.to_numpy()).all()
+    before, after = backtest(panel, years=1), backtest(changed, years=1)
+    pd.testing.assert_series_equal(before["forecast"], after["forecast"])
+    assert (after["actual"] > before["actual"]).all()
 
 
 def test_backtest_lines_forecasts_up_with_the_right_actuals(panel):

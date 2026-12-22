@@ -45,7 +45,7 @@ The 80% ranges held up too: 86% of the months in the final check landed inside.
 ## Run it
 
 ```bash
-pip install -e ".[dev]"
+pip install -r requirements.txt -e ".[dev]"
 retailcast run      # test, choose, forecast, build the page
 retailcast fetch    # optional, rebuild the data from the ABS workbook
 pytest
@@ -83,8 +83,22 @@ The data is in the repo, so `retailcast run` rebuilds everything without a downl
 
 Australian Bureau of Statistics, Retail Trade, Australia (8501.0), table 11, April 2019. I kept the six main categories and reshaped them. The copy comes from the [tsibbledata](https://github.com/tidyverts/tsibbledata) project.
 
+## Rebuild it on your own machine
+
+You need Python 3.12 or newer and nothing from me. [`requirements.txt`](requirements.txt) has the exact versions I used. GitHub rebuilds the results from scratch on Linux, Windows and macOS after every change, then [checks them](.github/workflows/tests.yml) against this README.
+
+The data is public and already in this repo, so there is nothing to request or download.
+
 ## Can this be reused?
 
 - **The data can be,** with credit to the Australian Bureau of Statistics, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **The forecast shouldn't be used for planning.** It covers a year that has already passed. The final check shows how well the method did on the year before.
 - **The code has no license,** so please ask me before reusing it. The bundled [Plotly](https://plotly.com/javascript/) file is under the MIT license.
+
+## Credit and citation
+
+If you use this code or refer to this work, please credit me and link to this repo:
+
+> shivya (2026). *Where will next year's retail growth come from?* https://github.com/7shivya7/retail-sales-forecast
+
+This covers my code, charts and writing. The source data belongs to its owners and keeps their terms.

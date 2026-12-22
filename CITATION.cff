@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use or refer to this work, please credit and cite it."
+title: "Where will next year's retail growth come from?"
+type: software
+authors:
+  - name: "shivya"
+    alias: "7shivya7"
+repository-code: "https://github.com/7shivya7/retail-sales-forecast"
+date-released: "2026-12-22"
