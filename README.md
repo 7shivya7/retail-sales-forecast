@@ -6,9 +6,18 @@ I forecast 12 months of sales for every state and category, and tested the metho
 
 ![Dashboard](docs/assets/dashboard.png)
 
+## Built with
+
+| | |
+|---|---|
+| Type of project | Time series forecasting and an interactive dashboard |
+| Languages | Python, with HTML, CSS and JavaScript for the dashboard |
+| Libraries | pandas, NumPy, statsmodels, scikit-learn, Jinja2, joblib, Plotly.js |
+| Checks and platform | pytest, Ruff, Git, GitHub, GitHub Actions |
+
 One command tests seven forecasting approaches on eight past years, picks one, forecasts the next 12 months and builds the dashboard above. Open [docs/index.html](docs/index.html) in a browser after cloning. Pick a state and category to see what to budget, which month to staff up for, and how much margin to leave.
 
-## What it says to do
+## What it would have told a planner in April 2019
 
 - **Budget $331 billion for all of retail,** up 2.7%. In eight tested years the full-year total was never off by more than 1.3%.
 - **Put growth plans in food and in Queensland.** Queensland grows fastest at 4.4%. The Northern Territory stays flat.
@@ -57,8 +66,25 @@ Smoothing fits one model per series. Boosting trains one model on all 44 series 
 - Assuming the same as last year still wins in 10 of the 44 series. The weakest are in the Northern Territory, where cafes missed by 9%.
 - The data ends in April 2019, so this forecasts a year that is already over. It knows nothing about COVID, which arrived before that year ended.
 - Sales include price rises.
-- Four series aren't published: department stores and other retail in Tasmania and the Northern Territory. They are under 1% of sales.
+- Four series aren't published: department stores and other retail in Tasmania and the Northern Territory.
+
+## Check the numbers
+
+| Claim | Where it comes from |
+|---|---|
+| Growth by state and category | [`output/forecast.csv`](output/forecast.csv) against the last 12 months in [`data/`](data/retail_turnover.csv) |
+| The table of approaches | [`output/method_scores.csv`](output/method_scores.csv) |
+| Where last year's sales still win | [`output/error_by_series.csv`](output/error_by_series.csv) |
+| Full-year misses and ranges | [`backtest.py`](src/retailcast/backtest.py) and [`dashboard.py`](src/retailcast/dashboard.py) |
+
+The data is in the repo, so `retailcast run` rebuilds everything without a download. A [test](tests/test_readme.py) fails if the main numbers here stop matching those files.
 
 ## Data
 
-Australian Bureau of Statistics, Retail Trade, Australia (8501.0), table 11, April 2019, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I kept the six main categories and reshaped them. The copy comes from the [tsibbledata](https://github.com/tidyverts/tsibbledata) project. Charts use [Plotly](https://plotly.com/javascript/), under the MIT license.
+Australian Bureau of Statistics, Retail Trade, Australia (8501.0), table 11, April 2019. I kept the six main categories and reshaped them. The copy comes from the [tsibbledata](https://github.com/tidyverts/tsibbledata) project.
+
+## Can this be reused?
+
+- **The data can be,** with credit to the Australian Bureau of Statistics, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **The forecast shouldn't be used for planning.** It covers a year that has already passed. The final check shows how well the method did on the year before.
+- **The code has no license,** so please ask me before reusing it. The bundled [Plotly](https://plotly.com/javascript/) file is under the MIT license.
