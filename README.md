@@ -99,6 +99,6 @@ The data is public and already in this repo, so there is nothing to request or d
 
 If you use this code or refer to this work, please credit me and link to this repo:
 
-> shivya (2026). *Where will next year's retail growth come from?* https://github.com/7shivya7/retail-sales-forecast
+> Shivya Kalra (2026). *Where will next year's retail growth come from?* https://github.com/7shivya7/retail-sales-forecast
 
 This covers my code, charts and writing. The source data belongs to its owners and keeps their terms.
