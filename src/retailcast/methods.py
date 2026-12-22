@@ -30,7 +30,12 @@ def _smooth(y: pd.Series, years: int = 15) -> np.ndarray:
         seasonal="add",
         seasonal_periods=12,
     )
-    return np.exp(model.fit().forecast(HORIZON).to_numpy())
+    # The default search stops early, at a point that depends on the computer's processor.
+    # This one runs until nothing improves, so every computer gets the same forecast.
+    fitted = model.fit(
+        method="SLSQP", minimize_kwargs={"options": {"ftol": 1e-13, "maxiter": 2000}}
+    )
+    return np.exp(fitted.forecast(HORIZON).to_numpy())
 
 
 def smoothing(panel: pd.DataFrame) -> pd.DataFrame:

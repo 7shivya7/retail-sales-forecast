@@ -33,7 +33,7 @@ Each approach had to forecast years that were hidden from it. I chose on seven o
 | **Smoothing + boosting** (chosen) | **2.79%** | **2.06%** |
 | Growth + smoothing + boosting | 2.84% | 2.05% |
 | Growth + smoothing | 2.91% | 2.04% |
-| Exponential smoothing | 2.92% | 2.21% |
+| Exponential smoothing | 2.93% | 2.21% |
 | Gradient boosting | 3.10% | 2.28% |
 | Last year plus growth | 3.73% | 2.37% |
 | Same as last year | 4.71% | 3.78% |
@@ -63,7 +63,7 @@ Smoothing fits one model per series. Boosting trains one model on all 44 series 
 
 ## Where it falls short
 
-- Assuming the same as last year still wins in 10 of the 44 series. The weakest are in the Northern Territory, where cafes missed by 9%.
+- Assuming the same as last year still wins in 9 of the 44 series. The weakest are in the Northern Territory, where cafes missed by 9%.
 - The data ends in April 2019, so this forecasts a year that is already over. It knows nothing about COVID, which arrived before that year ended.
 - Sales include price rises.
 - Four series aren't published: department stores and other retail in Tasmania and the Northern Territory.
@@ -85,7 +85,7 @@ Australian Bureau of Statistics, Retail Trade, Australia (8501.0), table 11, Apr
 
 ## Rebuild it on your own machine
 
-You need Python 3.12 or newer and nothing from me. [`requirements.txt`](requirements.txt) has the exact versions I used. GitHub rebuilds the results from scratch on Linux and Windows after every change, then [checks them](.github/workflows/tests.yml) against this README. The same rebuild also passed on macOS in December 2026. Different computers round a little differently, so a miss in the table can move by 0.01 points. It did on macOS.
+You need Python 3.12 or newer and nothing from me. [`requirements.txt`](requirements.txt) has the exact versions I used. GitHub rebuilds the results from scratch on Linux and Windows after every change, then [checks them](.github/workflows/tests.yml) against this README.
 
 The data is public and already in this repo, so there is nothing to request or download.
 
