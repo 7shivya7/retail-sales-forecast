@@ -85,7 +85,7 @@ Australian Bureau of Statistics, Retail Trade, Australia (8501.0), table 11, Apr
 
 ## Rebuild it on your own machine
 
-You need Python 3.12 or newer and nothing from me. [`requirements.txt`](requirements.txt) has the exact versions I used. GitHub rebuilds the results from scratch on Linux, Windows and macOS after every change, then [checks them](.github/workflows/tests.yml) against this README. Different computers round a little differently, so a miss in the table can move by 0.01 points. It did on macOS.
+You need Python 3.12 or newer and nothing from me. [`requirements.txt`](requirements.txt) has the exact versions I used. GitHub rebuilds the results from scratch on Linux and Windows after every change, then [checks them](.github/workflows/tests.yml) against this README. The same rebuild also passed on macOS in December 2026. Different computers round a little differently, so a miss in the table can move by 0.01 points. It did on macOS.
 
 The data is public and already in this repo, so there is nothing to request or download.
 
