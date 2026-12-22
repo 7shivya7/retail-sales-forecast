@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Australian retail forecast</title>
+<meta name="description" content="An interactive forecast of 12 months of Australian retail sales. Pick a state, a category or a cell in the growth table to see what to budget, which month is busiest, where growth comes from and how far past forecasts missed. Cobalt blue and white page with a large sales chart, a growth heatmap and bar charts.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<section class="top"><div class="wrap">
+  <h1>{{ headline.category }} will bring in {{ "%.0f" % (headline.share * 100) }}% of next year's retail growth</h1>
+  <p>Australian retail should reach ${{ "%.0f" % headline.total_bn }} billion in the year to {{ end_month }},
+    up {{ "%.1f" % (headline.growth * 100) }}%. The forecast uses sales through {{ last_month }}, so it knows nothing about COVID.</p>
+  <form>
+    <label>State <select id="state"></select></label>
+    <label>Category <select id="category"></select></label>
+  </form>
+  <h2 id="chart-title"></h2>
+  <div id="sales" class="chart tall"></div>
+</div></section>
+
+<section class="plan" aria-live="polite"><div class="wrap">
+  <div><strong id="total"></strong><p id="total-note"></p></div>
+  <div><strong id="peak"></strong><p id="peak-note"></p></div>
+  <div><strong id="buffer"></strong><p id="buffer-note"></p></div>
+</div></section>
+
+<section><div class="wrap split">
+  <div>
+    <h2>Growth by state and category</h2>
+    <p>Pick a cell to see its forecast.</p>
+    <div class="scroll"><table id="grid"></table></div>
+  </div>
+  <div>
+    <h2 id="sources-title"></h2>
+    <p>Forecast sales minus sales in the last 12 months.</p>
+    <div id="sources"></div>
+  </div>
+</div></section>
+
+<section class="tint"><div class="wrap split even">
+  <div>
+    <h2>Would it have worked before?</h2>
+    <p id="record"></p>
+    <div id="errors" class="chart"></div>
+  </div>
+  <div>
+    <h2>How I picked the approach</h2>
+    <p>Chosen on seven earlier years, then checked once on the latest year. Average monthly miss across all 44 series.</p>
+    <table class="methods">
+      <thead><tr><th>Approach</th><th>Earlier years</th><th>Final check</th></tr></thead>
+      <tbody>
+      {% for m in methods %}
+      <tr{% if m.method == best %} class="best"{% endif %}><td>{{ m.method }}</td>
+        <td>{{ "%.2f" % (m.earlier_error * 100) }}%</td><td>{{ "%.2f" % (m.last_error * 100) }}%</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<footer class="wrap">Source: Australian Bureau of Statistics, Retail Trade 8501.0, table 11, CC BY 4.0. Australian dollars,
+  not adjusted for prices. Blank cells aren't published. Shaded range: 80% of past months landed inside it.</footer>
+<script src="assets/plotly-basic.min.js"></script>
+<script>const DATA = {{ payload | safe }};</script>
+<script src="assets/dashboard.js"></script>
+</body>
+</html>

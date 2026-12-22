@@ -1,0 +1,40 @@
+[project]
+name = "retailcast"
+version = "1.0.0"
+description = "Backtested 12 month sales forecasts by state and category, with a dashboard"
+requires-python = ">=3.12"
+dependencies = [
+    "jinja2>=3.1",
+    "joblib>=1.4",
+    "numpy>=2.2",
+    "pandas>=2.3",
+    "python-calamine>=0.3",
+    "scikit-learn>=1.7",
+    "statsmodels>=0.14.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.11"]
+
+[project.scripts]
+retailcast = "retailcast.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+retailcast = ["templates/*.html"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
