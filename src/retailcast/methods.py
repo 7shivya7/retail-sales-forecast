@@ -2,7 +2,6 @@
 
 import numpy as np
 import pandas as pd
-from joblib import Parallel, delayed
 from sklearn.ensemble import HistGradientBoostingRegressor
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
@@ -36,8 +35,7 @@ def _smooth(y: pd.Series, years: int = 15) -> np.ndarray:
 
 def smoothing(panel: pd.DataFrame) -> pd.DataFrame:
     """Exponential smoothing, one model per series."""
-    paths = Parallel(n_jobs=-1)(delayed(_smooth)(panel[c]) for c in panel.columns)
-    return pd.DataFrame(np.column_stack(paths), index=next_months(panel), columns=panel.columns)
+    return panel.apply(_smooth).set_axis(next_months(panel))
 
 
 def _growth_features(logs: np.ndarray, start: int) -> np.ndarray:

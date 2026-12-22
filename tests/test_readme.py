@@ -1,8 +1,11 @@
 """The main numbers in the README have to match the saved outputs."""
 
+import re
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).parent.parent
 README = (ROOT / "README.md").read_text("utf-8")
@@ -25,9 +28,11 @@ def test_method_table_matches_the_scores():
     scores = pd.read_csv(ROOT / "output" / "method_scores.csv", index_col="method")
     best = scores["earlier_error"].idxmin()
     assert f"**{best}** (chosen)" in README
-    for _, row in scores.iterrows():
-        assert f"{row['earlier_error']:.2%}" in README
-        assert f"{row['last_error']:.2%}" in README
+    rows = [line for line in README.splitlines() if line.count("%") == 2 and line.startswith("|")]
+    quoted = [[float(n) for n in re.findall(r"([\d.]+)%", row)] for row in rows]
+    # Rounding can differ by 0.01 points between operating systems.
+    actual = scores[["earlier_error", "last_error"]].to_numpy() * 100
+    assert np.array(quoted) == pytest.approx(actual, abs=0.015)
 
 
 def test_series_where_last_year_wins():

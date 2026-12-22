@@ -12,7 +12,7 @@ I forecast 12 months of sales for every state and category, and tested the metho
 |---|---|
 | Type of project | Time series forecasting and an interactive dashboard |
 | Languages | Python, with HTML, CSS and JavaScript for the dashboard |
-| Libraries | pandas, NumPy, statsmodels, scikit-learn, Jinja2, joblib, Plotly.js |
+| Libraries | pandas, NumPy, statsmodels, scikit-learn, Jinja2, Plotly.js |
 | Checks and platform | pytest, Ruff, Git, GitHub, GitHub Actions |
 
 One command tests seven forecasting approaches on eight past years, picks one, forecasts the next 12 months and builds the dashboard above. Open [docs/index.html](docs/index.html) in a browser after cloning. Pick a state and category to see what to budget, which month to staff up for, and how much margin to leave.
@@ -85,7 +85,7 @@ Australian Bureau of Statistics, Retail Trade, Australia (8501.0), table 11, Apr
 
 ## Rebuild it on your own machine
 
-You need Python 3.12 or newer and nothing from me. [`requirements.txt`](requirements.txt) has the exact versions I used. GitHub rebuilds the results from scratch on Linux, Windows and macOS after every change, then [checks them](.github/workflows/tests.yml) against this README.
+You need Python 3.12 or newer and nothing from me. [`requirements.txt`](requirements.txt) has the exact versions I used. GitHub rebuilds the results from scratch on Linux, Windows and macOS after every change, then [checks them](.github/workflows/tests.yml) against this README. Different computers round a little differently, so a miss in the table can move by 0.01 points. It did on macOS.
 
 The data is public and already in this repo, so there is nothing to request or download.
 
